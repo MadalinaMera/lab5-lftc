@@ -1,0 +1,5 @@
+S->b L e
+S->i
+L->S X
+X->epsilon
+X->p L
