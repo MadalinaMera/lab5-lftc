@@ -1,15 +1,14 @@
 import sys
 from first_follow import compute_first, compute_follow
-from read_utils import load_grammar_from_file
+from read_utils import load_grammar_from_file, load_input_from_fip
 from parsing import parse, build_parsing_table
 
 if __name__ == "__main__":
-    fisier_gramatica = "gramatica.txt" 
-    
-    raw_input = input("Introduceți secvența de intrare (simboluri separate prin spațiu): ")
-    input_sequence = raw_input.strip().split() + ['$']
+    fisier_gramatica = "gramatica.txt"
+    # Numele fișierelor tale încărcate
+    fisier_fip = "FIP1.csv"
 
-    print(f">> Încărcare gramatică din '{fisier_gramatica}'...")
+    print(f">> 1. Încărcare gramatică din '{fisier_gramatica}'...")
     grammar, start_symbol = load_grammar_from_file(fisier_gramatica)
     
     # Identificare Neterminale și Terminale
@@ -22,32 +21,31 @@ if __name__ == "__main__":
                     terminals.add(symbol)
     terminals.add('$')
     
-    print(f"   Neterminale: {non_terminals}")
-    print(f"   Terminale: {terminals}")
     print(f"   Simbol Start: {start_symbol}")
 
-    print("\n1. Calcul FIRST...")
+    print("\n>> 2. Calcul Mulțimi (Implementare Nerecursivă)...")
     first_sets = compute_first(grammar, non_terminals)
-    for k, v in first_sets.items(): print(f"   FIRST({k}) = {v}")
-    
-    print("\n2. Calcul FOLLOW...")
     follow_sets = compute_follow(grammar, start_symbol, first_sets)
-    for k, v in follow_sets.items(): print(f"   FOLLOW({k}) = {v}")
-
-    print("\n3. Verificare LL(1) și Construire Tabel...")
+    print("\n>> 3. Construire Tabel de Analiză...")
     try:
         table = build_parsing_table(grammar, first_sets, follow_sets)
-        print("   Tabel construit cu succes (Gramatica este LL(1)).")
+        print("   Validare OK: Gramatica este LL(1).")
         
-        print(f"\n4. Analiză Secvență: {input_sequence}")
+        print(f"\n>> 4. Încărcare FIP din '{fisier_fip}'")
+        input_sequence = load_input_from_fip(fisier_fip)
+        
+        print(f"   Secvența de intrare (Tokeni): {input_sequence}")
+        
+        print("\n>> 5. Rulare Analiză Sintactică...")
         rezultat = parse(input_sequence, table, start_symbol)
         
-        print("\n>> REZULTAT FINAL (Șirul producțiilor):")
-        for r in rezultat:
-            print(r)
-            
+        print("\n>> REZULTAT: Program acceptat sintactic!")
+        with open("output.txt", 'w', encoding='utf-8') as out_file:
+            for line in rezultat:
+                out_file.write(line + "\n")
+
+        
     except ValueError as e:
-        print(f"\n[!] EROARE DE VALIDARE: {e}")
-        print("Gramatica furnizată NU este LL(1).")
+        print(f"\n[!] EROARE DE DATE: {e}")
     except SyntaxError as e:
         print(f"\n[!] EROARE SINTACTICĂ: {e}")

@@ -4,8 +4,8 @@ def parse(input_seq, table, start_symbol):
     cursor = 0
     output = []
 
-    print(f"\n{'STIVA':<20} {'INTRARE':<20} {'ACTIUNE'}")
-    print("-" * 60)
+    #print(f"\n{'STIVA':<20} {'INTRARE':<20} {'ACTIUNE'}")
+    #print("-" * 60)
 
     while len(stack) > 0:
         top = stack[-1]
@@ -20,19 +20,19 @@ def parse(input_seq, table, start_symbol):
 
         #ACCEPT
         if top == '$' and current_input == "$":
-            print(f"{stack_string:<20} {input_string:<20} ACCEPT")
+            #print(f"{stack_string:<20} {input_string:<20} ACCEPT")
             return output
         
         #Match - pop terminal
         if top == current_input:
-            print(f"{stack_string:<20} {input_string:<20} POP '{top}'")
+            #print(f"{stack_string:<20} {input_string:<20} POP '{top}'")
             stack.pop()
             cursor += 1
         #EXPAND - push production
         elif top in table and current_input in table[top]:
             production = table[top][current_input]
-            prod_string = "".join(production)
-            print(f"{stack_string:<20} {input_string:<20} Productie {top} -> {prod_string}")
+            prod_string = ' '.join(production)
+            #print(f"{stack_string:<20} {input_string:<20} Productie {top} -> {prod_string}")
             output.append(f"{top} -> {prod_string}")
             stack.pop()
             if production != ['epsilon']:
