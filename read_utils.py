@@ -34,36 +34,30 @@ def load_grammar_from_file(filename):
         raise FileNotFoundError(f"Fisierul '{filename}' nu a fost gasit.")
     
 def load_input_from_fip(filename):
-    """
-    Citește un FIP care are structura: Atom Cod Nume Pozitie
-    Ex: a 0 ID 1
-    Returnează lista de tokeni pentru parser (ex: ['int', 'main', '(', ...])
-    """
     input_sequence = []
     
     try:
         with open(filename, 'r', encoding='utf-8') as f:
             lines = f.readlines()
             
-            # Sărim peste prima linie (header-ul: Atom Code Name PositionInTS)
+            # sar peste header
             for line in lines[1:]:
                 line = line.strip()
                 if not line:
                     continue
                 
                 parts = line.split()
-                # Structura e: [Atom, Code, Name, Position]
-                # Ne interesează Name (index 2)
+                # [Atom, Code, Name, Position]
                 if len(parts) >= 3:
                     token_name = parts[2]
                     input_sequence.append(token_name)
                 else:
-                    print(f"Atenție: Linie incompletă în FIP: {line}")
+                    print(f"Linie incompleta in FIP: {line}")
                     
-        # Adăugăm marcatorul de sfârșit
+        # marcatorul de sfarsit
         input_sequence.append('$')
         return input_sequence
 
     except FileNotFoundError:
-        print(f"Eroare: Fișierul '{filename}' nu a fost găsit.")
+        print(f"Eroare: Fisierul '{filename}' nu a fost gasit.")
         sys.exit(1)
